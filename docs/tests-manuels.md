@@ -176,3 +176,11 @@
 108. Ouvrir Style : aucune info-bulle ne s'ouvre seule ; en survolant une option, l'info-bulle vient après un court instant, au-dessus de l'option. Fermer le menu à la souris : pas d'info-bulle sur le bouton Style. Au clavier (Tab), les info-bulles s'affichent toujours.
 109. Ouvrir une capture : l'image est ajustée à la fenêtre dès l'ouverture, sans cliquer sur Ajuster. Agrandir ou redimensionner la fenêtre la garde ajustée ; après un zoom ou un déplacement de la vue, elle ne bouge plus, jusqu'à Ajuster ou Ctrl+0.
 110. Pipette (bouton dans « + », ou touche I) : le sélecteur se ferme, le curseur devient une croix ; un clic sur l'image prend la couleur de ce pixel, l'applique (et à la sélection) et l'ajoute aux récentes. Échap ou un changement d'outil annule ; avec l'outil Texte, le clic ne crée pas de champ. L'info-bulle de la pipette s'affiche à sa gauche.
+
+## Mises à jour (Windows, version de publication)
+
+111. À propos › Mises à jour, avant qu'une Release contienne `latest.json` : « Rechercher une mise à jour » affiche « Impossible de vérifier les mises à jour. Réessayez plus tard. », sans fenêtre d'erreur.
+112. Installer la version N, publier N+1 (`docs/publication.md`), lancer Kirishot : environ une minute après, une seule notification « Mise à jour disponible » et « Installer la version N+1 » en tête du menu de l'icône. « Rechercher une mise à jour » ne notifie pas une seconde fois, et la page À propos affiche « Version N+1 disponible » avec « Installer ».
+113. « Installer » (menu de l'icône ou À propos), cliqué deux fois de suite : un seul téléchargement ; Kirishot se ferme, l'installateur montre sa progression et relance N+1. À propos affiche N+1 et « Kirishot est à jour ».
+114. « Vérifier automatiquement les mises à jour » désactivé, puis Kirishot relancé : après plusieurs minutes, aucune ligne « update » dans le journal et aucune notification.
+115. Sans réseau au démarrage : aucune notification, une ligne « update check failed » dans le journal ; Kirishot marche normalement.
