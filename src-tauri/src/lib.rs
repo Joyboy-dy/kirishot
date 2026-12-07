@@ -38,8 +38,12 @@ pub fn run() {
 
     tauri::Builder::default()
         // Must stay the first plugin so a second launch is caught before anything else starts.
-        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
-            if let Err(e) = windowing::open_main(app) {
+        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            // A second launch at logon stays in the tray too (issue #1).
+            log::info!("second launch: {argv:?}");
+            if startup::launched_by_user(&argv)
+                && let Err(e) = windowing::open_main(app)
+            {
                 log::error!("cannot open the main window: {e}");
             }
         }))
@@ -129,15 +133,15 @@ pub fn run() {
                 log::warn!("{e}");
             }
             // Launched by the user (not at logon): show the window, or nothing seems to happen.
-            if startup::launched_by_user(&std::env::args().collect::<Vec<_>>())
-                && let Err(e) = windowing::open_main(app.handle())
-            {
+            let by_user = startup::launched_by_user(&std::env::args().collect::<Vec<_>>());
+            if by_user && let Err(e) = windowing::open_main(app.handle()) {
                 log::error!("cannot open the main window: {e}");
             }
             log::info!(
-                "{} {} started",
+                "{} {} started {}",
                 messages::APP_NAME,
-                env!("CARGO_PKG_VERSION")
+                env!("CARGO_PKG_VERSION"),
+                if by_user { "by the user" } else { "at logon" }
             );
             Ok(())
         })

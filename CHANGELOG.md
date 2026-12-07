@@ -2,7 +2,10 @@
 
 ## Non publié
 
-Port Linux (branche `version_linux`) :
+- Lancé à l'ouverture de session, Kirishot reste dans la zone de notification, même quand une
+  seconde instance démarre (#1).
+
+Port Linux minimal, contribué par @nyx-deb (#3) :
 
 - Compilation sous Linux : dépendances Windows (`clipboard-win`, `webview2-com`, `windows`)
   limitées à Windows, ajout de `arboard` pour le presse-papiers.
