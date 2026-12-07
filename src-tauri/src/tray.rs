@@ -11,7 +11,7 @@ use windows::core::w;
 
 use crate::error::{ErrorCode, KResult, KirishotError};
 use crate::flow::{self, StartMode};
-use crate::{messages, windowing};
+use crate::{messages, notify, windowing};
 
 #[derive(Debug, PartialEq)]
 pub enum TrayVariant {
@@ -69,25 +69,20 @@ pub fn build(app: &tauri::AppHandle) -> KResult<()> {
         TrayVariant::Light => tauri::include_image!("icons/tray-light.png"),
         TrayVariant::Dark => tauri::include_image!("icons/tray-dark.png"),
     };
-    let item = |id: &str, text: &str| MenuItem::with_id(app, id, text, true, None::<&str>);
-    let menu = Menu::with_items(
-        app,
-        &[
-            &item("region", messages::TRAY_REGION).map_err(tray_error)?,
-            &item("fullscreen", messages::TRAY_FULLSCREEN).map_err(tray_error)?,
-            &PredefinedMenuItem::separator(app).map_err(tray_error)?,
-            &item("settings", messages::TRAY_SETTINGS).map_err(tray_error)?,
-            &PredefinedMenuItem::separator(app).map_err(tray_error)?,
-            &item("quit", messages::TRAY_QUIT).map_err(tray_error)?,
-        ],
-    )
-    .map_err(tray_error)?;
     let tray = TrayIconBuilder::with_id("main")
         .icon(icon)
         .tooltip(messages::APP_NAME)
-        .menu(&menu)
+        .menu(&menu(app, None)?)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {
+            "update" => {
+                let app = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    if let Err(e) = crate::updates::install(&app).await {
+                        notify::show(&app, messages::UPDATE_FAILED_TITLE, &e.message);
+                    }
+                });
+            }
             "region" => flow::start(app, StartMode::Region, Instant::now()),
             "fullscreen" => flow::start(app, StartMode::Fullscreen, Instant::now()),
             "settings" => open_main_or_log(app),
@@ -108,6 +103,40 @@ pub fn build(app: &tauri::AppHandle) -> KResult<()> {
         .map_err(tray_error)?;
     app.manage(TrayState(tray));
     Ok(())
+}
+
+/// The tray menu, led by « Installer la version X » once an update is found.
+fn menu(app: &tauri::AppHandle, update: Option<&str>) -> KResult<Menu<tauri::Wry>> {
+    let item = |id: &str, text: &str| MenuItem::with_id(app, id, text, true, None::<&str>);
+    let menu = Menu::new(app).map_err(tray_error)?;
+    if let Some(version) = update {
+        menu.append(&item("update", &messages::tray_update(version)).map_err(tray_error)?)
+            .map_err(tray_error)?;
+        menu.append(&PredefinedMenuItem::separator(app).map_err(tray_error)?)
+            .map_err(tray_error)?;
+    }
+    menu.append_items(&[
+        &item("region", messages::TRAY_REGION).map_err(tray_error)?,
+        &item("fullscreen", messages::TRAY_FULLSCREEN).map_err(tray_error)?,
+        &PredefinedMenuItem::separator(app).map_err(tray_error)?,
+        &item("settings", messages::TRAY_SETTINGS).map_err(tray_error)?,
+        &PredefinedMenuItem::separator(app).map_err(tray_error)?,
+        &item("quit", messages::TRAY_QUIT).map_err(tray_error)?,
+    ])
+    .map_err(tray_error)?;
+    Ok(menu)
+}
+
+/// Adds « Installer la version X » to the tray menu.
+#[cfg(windows)]
+pub fn show_update(app: &tauri::AppHandle, version: &str) -> KResult<()> {
+    let Some(state) = app.try_state::<TrayState>() else {
+        return Ok(());
+    };
+    state
+        .0
+        .set_menu(Some(menu(app, Some(version))?))
+        .map_err(tray_error)
 }
 
 fn open_main_or_log(app: &tauri::AppHandle) {

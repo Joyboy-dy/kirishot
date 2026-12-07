@@ -73,6 +73,12 @@ export const commands = {
 	openLogsFolder: () => typedError<null, KirishotError>(__TAURI_INVOKE("open_logs_folder")),
 	/**  Kirishot's repository, in the browser (« À propos »). */
 	openRepository: () => typedError<null, KirishotError>(__TAURI_INVOKE("open_repository")),
+	/**  The version found by the last check, without asking GitHub again (« À propos »). */
+	updateAvailable: () => typedError<string | null, KirishotError>(__TAURI_INVOKE("update_available")),
+	/**  Asks GitHub for a newer version now (« Rechercher une mise à jour »). */
+	updateCheck: () => typedError<string | null, KirishotError>(__TAURI_INVOKE("update_check")),
+	/**  Downloads and runs the installer of the version found (« Installer »). */
+	updateInstall: () => typedError<null, KirishotError>(__TAURI_INVOKE("update_install")),
 	/**  The file name a template gives now, for the live preview under the field. */
 	previewName: (template: string) => typedError<string, KirishotError>(__TAURI_INVOKE("preview_name", { template })),
 	/**  The history folder, in the Explorer. */
@@ -182,7 +188,7 @@ export type EditorSettings = {
 };
 
 /**  Stable error codes shared with the front end, which translates them. */
-export type ErrorCode = "capture" | "noActiveCapture" | "invalidSelection" | "encode" | "save" | "clipboard" | "settings" | "shortcut" | "window" | "internal";
+export type ErrorCode = "capture" | "noActiveCapture" | "invalidSelection" | "encode" | "save" | "clipboard" | "settings" | "shortcut" | "window" | "internal" | "update";
 
 /**  What an export did, for the editor's status bar. */
 export type ExportResult = {
@@ -335,6 +341,7 @@ export type SettingsPatch = {
 	mode: CaptureMode | null,
 	toolbarPosition: ToolbarPosition | null,
 	launchAtStartup: boolean | null,
+	checkUpdates: boolean | null,
 	startMode: StartModeSetting | null,
 	theme: Theme | null,
 	includeCursor: boolean | null,

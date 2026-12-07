@@ -1,10 +1,21 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink, FolderOpen } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
-import { commands } from '@/lib/ipc';
+import { commands, unwrap } from '@/lib/ipc';
+import { isLinux } from '@/lib/platform';
+import { NO_CHANGE } from '@/lib/settings';
 import { t } from '@/i18n';
 import { Page } from '../Page';
-import { Row, Section } from '../settings/Layout';
+import { Row, Section, SwitchRow } from '../settings/Layout';
+import { useSettings } from '../useSettings';
+
+const action =
+  'k-press flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium hover:bg-white/5 disabled:opacity-50';
+const actionStyle = {
+  borderColor: 'var(--k-border)',
+  background: 'transparent',
+  color: 'var(--k-text)',
+};
 
 /** Version, licence, source code and logs (spec J3 § 4.5). */
 export function AboutPage() {
@@ -14,13 +25,6 @@ export function AboutPage() {
       if (r.status === 'ok') setVersion(r.data.version);
     });
   }, []);
-  const action =
-    'k-press flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium hover:bg-white/5';
-  const actionStyle = {
-    borderColor: 'var(--k-border)',
-    background: 'transparent',
-    color: 'var(--k-text)',
-  };
   return (
     <Page title={t('about.title')}>
       <div className="flex max-w-[760px] items-center gap-4">
@@ -58,6 +62,64 @@ export function AboutPage() {
           </Row>
         </Section>
       </div>
+      {/* Tauri's updater cannot update Linux's .deb and .rpm packages. */}
+      {!isLinux && <Updates />}
     </Page>
+  );
+}
+
+/** The automatic check, a check now and the install of the version found. */
+function Updates() {
+  const { view, update } = useSettings();
+  const [found, setFound] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    void commands.updateAvailable().then((r) => {
+      if (r.status === 'ok') setFound(r.data);
+    });
+  }, []);
+  const run = async (task: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await task();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setBusy(false);
+  };
+  const check = () => run(async () => setFound(unwrap(await commands.updateCheck())));
+  // On success the installer closes Kirishot.
+  const install = () =>
+    run(async () => {
+      unwrap(await commands.updateInstall());
+    });
+  const label =
+    error ?? (found ? t('about.updateAvailable', { version: found }) : t('about.upToDate'));
+  return (
+    <div className="max-w-[760px]">
+      <Section title={t('about.updates')}>
+        {view && (
+          <SwitchRow
+            label={t('about.checkUpdates')}
+            hint={t('about.checkUpdates.hint')}
+            checked={view.settings.system.checkUpdates}
+            onChange={(checkUpdates) => void update({ ...NO_CHANGE, checkUpdates })}
+          />
+        )}
+        <Row label={label}>
+          <button
+            type="button"
+            className={action}
+            style={actionStyle}
+            disabled={busy}
+            onClick={() => void (found ? install() : check())}
+          >
+            {found ? t('about.install') : t('about.checkNow')}
+          </button>
+        </Row>
+      </Section>
+    </div>
   );
 }

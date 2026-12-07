@@ -15,6 +15,7 @@ export const NO_CHANGE: SettingsPatch = {
   mode: null,
   toolbarPosition: null,
   launchAtStartup: null,
+  checkUpdates: null,
   startMode: null,
   theme: null,
   includeCursor: null,
