@@ -248,6 +248,7 @@ pub struct SettingsPatch {
     pub mode: Option<CaptureMode>,
     pub toolbar_position: Option<ToolbarPosition>,
     pub launch_at_startup: Option<bool>,
+    pub check_updates: Option<bool>,
     pub start_mode: Option<StartModeSetting>,
     pub theme: Option<Theme>,
     pub include_cursor: Option<bool>,
@@ -292,6 +293,7 @@ impl SettingsPatch {
             mode: None,
             toolbar_position: None,
             launch_at_startup: None,
+            check_updates: None,
             start_mode: None,
             theme: None,
             include_cursor: None,
@@ -349,6 +351,9 @@ pub fn apply_patch(s: &mut Settings, p: SettingsPatch) {
     }
     if let Some(on) = p.launch_at_startup {
         s.system.launch_at_startup = on;
+    }
+    if let Some(on) = p.check_updates {
+        s.system.check_updates = on;
     }
     if let Some(mode) = p.start_mode {
         s.capture.start_mode = mode;
@@ -449,9 +454,11 @@ mod tests {
                 recent_colors: Some(vec!["#FF5B38".into()]),
                 confirm_close: Some(false),
                 after_draw: Some(AfterDraw::Select),
+                check_updates: Some(false),
                 ..SettingsPatch::empty()
             },
         );
+        assert!(!s.system.check_updates);
         assert_eq!(s.capture.start_mode, StartModeSetting::Last);
         assert_eq!(s.system.theme, Theme::Light);
         assert!(s.capture.include_cursor);

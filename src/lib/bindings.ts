@@ -335,6 +335,7 @@ export type SettingsPatch = {
 	mode: CaptureMode | null,
 	toolbarPosition: ToolbarPosition | null,
 	launchAtStartup: boolean | null,
+	checkUpdates: boolean | null,
 	startMode: StartModeSetting | null,
 	theme: Theme | null,
 	includeCursor: boolean | null,
