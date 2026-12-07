@@ -176,12 +176,13 @@ mod tests {
 
     #[test]
     fn rename_plan_handles_same_name_case_and_conflicts() {
-        let current = Path::new(r"C:\x\Rapport.png");
+        // `/` separates on every platform, `\` only on Windows.
+        let current = Path::new("x/Rapport.png");
         let everything_exists = |_: &Path| true;
         assert_eq!(rename_plan(current, "Rapport", everything_exists), Ok(None));
         assert_eq!(
             rename_plan(current, "rapport", everything_exists),
-            Ok(Some(PathBuf::from(r"C:\x\rapport.png")))
+            Ok(Some(PathBuf::from("x/rapport.png")))
         );
         assert_eq!(
             rename_plan(current, "Autre", everything_exists),
@@ -189,7 +190,7 @@ mod tests {
         );
         assert_eq!(
             rename_plan(current, "Autre", |_: &Path| false),
-            Ok(Some(PathBuf::from(r"C:\x\Autre.png")))
+            Ok(Some(PathBuf::from("x/Autre.png")))
         );
         assert_eq!(
             rename_plan(current, "a/b", |_: &Path| false),
