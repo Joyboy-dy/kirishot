@@ -14,6 +14,7 @@ pub enum ErrorCode {
     Shortcut,
     Window,
     Internal,
+    Update,
 }
 
 /// The only error type that crosses the IPC boundary.

@@ -19,6 +19,7 @@ mod startup;
 mod store;
 mod thumbnails;
 mod tray;
+mod updates;
 mod windowing;
 
 use tauri::Manager;
@@ -36,7 +37,7 @@ pub fn run() {
     #[cfg(debug_assertions)]
     commands::export_bindings(&builder);
 
-    tauri::Builder::default()
+    let app_builder = tauri::Builder::default()
         // Must stay the first plugin so a second launch is caught before anything else starts.
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
             // A second launch at logon stays in the tray too (issue #1).
@@ -56,7 +57,12 @@ pub fn run() {
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec![startup::AUTOSTART_ARG]),
-        ))
+        ));
+    // Tauri's updater cannot update Linux's .deb and .rpm packages.
+    #[cfg(windows)]
+    let app_builder = app_builder.plugin(tauri_plugin_updater::Builder::new().build());
+    app_builder
+        .manage(updates::UpdateState::default())
         .manage(store::CaptureStore::default())
         .manage(shots::ShotStore::default())
         .manage(thumbnails::ThumbState::default())
@@ -126,6 +132,7 @@ pub fn run() {
             if let Err(e) = tray::build(app.handle()) {
                 log::error!("{e}");
             }
+            updates::start(app.handle());
             // Dev builds never register their throwaway binary to start with Windows.
             if !cfg!(debug_assertions)
                 && let Err(e) = startup::apply_autostart(app.handle(), launch_at_startup)

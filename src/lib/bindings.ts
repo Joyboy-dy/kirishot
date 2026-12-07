@@ -182,7 +182,7 @@ export type EditorSettings = {
 };
 
 /**  Stable error codes shared with the front end, which translates them. */
-export type ErrorCode = "capture" | "noActiveCapture" | "invalidSelection" | "encode" | "save" | "clipboard" | "settings" | "shortcut" | "window" | "internal";
+export type ErrorCode = "capture" | "noActiveCapture" | "invalidSelection" | "encode" | "save" | "clipboard" | "settings" | "shortcut" | "window" | "internal" | "update";
 
 /**  What an export did, for the editor's status bar. */
 export type ExportResult = {
