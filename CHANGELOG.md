@@ -4,6 +4,9 @@
 
 - Lancé à l'ouverture de session, Kirishot reste dans la zone de notification, même quand une
   seconde instance démarre (#1).
+- Mises à jour (Windows) : Kirishot vérifie une fois par jour s'il existe une nouvelle version sur
+  GitHub, l'annonce par une notification et l'installe à la demande, depuis le menu de l'icône ou
+  la page À propos, où la vérification se désactive. Publication : `docs/publication.md`.
 
 Port Linux minimal, contribué par @nyx-deb (#3) :
 

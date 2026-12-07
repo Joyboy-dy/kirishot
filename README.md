@@ -41,8 +41,9 @@ editor. On the frozen screen, the **?** button shows them too.
 
 ## Privacy
 
-Kirishot works offline. It sends nothing over the network: no account, no telemetry, no update
-check. Captures, their history and the settings stay on your computer, in `%APPDATA%\Kirishot`
+Kirishot works offline. Its only network connection is a daily check for a new version on GitHub
+(Windows only), which you can turn off in About. It sends nothing else: no account, no telemetry.
+Captures, their history and the settings stay on your computer, in `%APPDATA%\Kirishot`
 (`$XDG_DATA_HOME/kirishot` on Linux) and the folder you save to (the `Kirishot` subfolder of your
 Pictures folder by default).
 
