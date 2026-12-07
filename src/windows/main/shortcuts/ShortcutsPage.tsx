@@ -62,9 +62,12 @@ export function ShortcutsPage() {
       const leave = () => setRecording(null);
       window.addEventListener('keydown', onKey, true);
       window.addEventListener('blur', leave);
+      // Rust suspends Kirishot's own shortcuts, or pressing one would start a capture.
+      void commands.shortcutRecord(true);
       return () => {
         window.removeEventListener('keydown', onKey, true);
         window.removeEventListener('blur', leave);
+        void commands.shortcutRecord(false);
       };
     }
     const unlisten = events.shortcutRecorded.listen((e) => {

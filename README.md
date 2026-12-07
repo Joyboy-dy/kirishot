@@ -85,7 +85,7 @@ Requirements:
 # Debian / Ubuntu
 sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
   librsvg2-dev patchelf libxdo-dev libxcb1-dev libxrandr-dev libdbus-1-dev \
-  libwayland-dev libxkbcommon-dev libpipewire-0.3-dev libclang-dev libegl-dev pkg-config
+  libwayland-dev libxkbcommon-dev libpipewire-0.3-dev libgbm-dev libclang-dev libegl-dev pkg-config
 
 pnpm install
 pnpm tauri dev

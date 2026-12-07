@@ -10,7 +10,6 @@ use std::time::Instant;
 
 #[cfg(windows)]
 use std::sync::Mutex;
-#[cfg(windows)]
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::Manager;
@@ -136,7 +135,6 @@ struct HookState(#[allow(dead_code)] ll_hook::HookGuard);
 static HOOKED: Mutex<Vec<(ll_hook::HookKey, HotkeyAction)>> = Mutex::new(Vec::new());
 
 /// The Raccourcis page waits for a new combination: the next one goes to it, not to a capture.
-#[cfg(windows)]
 static RECORDING: AtomicBool = AtomicBool::new(false);
 
 /// The combination recorded for the Raccourcis page; `None` when cancelled with Échap.
@@ -154,9 +152,23 @@ pub fn record(app: &tauri::AppHandle, on: bool) {
     RECORDING.store(on, Ordering::SeqCst);
 }
 
-/// The page records the combination itself on Linux: there is no keyboard hook to install.
+/// The page records the combination itself on Linux, with no keyboard hook. Kirishot's shortcuts
+/// step aside meanwhile: X11 keeps a registered combination from the page, and it would start a
+/// capture.
 #[cfg(not(windows))]
-pub fn record(_app: &tauri::AppHandle, _on: bool) {}
+pub fn record(app: &tauri::AppHandle, on: bool) {
+    // The window calls this at every focus loss, recording or not.
+    if RECORDING.swap(on, Ordering::SeqCst) == on {
+        return;
+    }
+    if on {
+        if let Err(e) = app.global_shortcut().unregister_all() {
+            log::warn!("cannot unregister the shortcuts: {e}");
+        }
+    } else {
+        apply(app, &app.state::<SettingsState>().get().shortcuts);
+    }
+}
 
 /// Registers every binding: PrintScreen and Windows-key combinations through the low-level
 /// hook, the others through the global-shortcut plugin. A shortcut taken by another

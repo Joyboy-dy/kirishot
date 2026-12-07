@@ -41,9 +41,17 @@ pub fn logs_dir() -> PathBuf {
     app_root().join("logs")
 }
 
-/// The thumbnails' PNG files, cleared at startup.
+/// `%TEMP%\Kirishot`: the thumbnails' PNG files, cleared at startup.
+#[cfg(windows)]
 pub fn temp_dir() -> PathBuf {
     std::env::temp_dir().join("Kirishot")
+}
+
+/// The thumbnails' PNG files, cleared at startup. `/tmp` is shared by every account: they stay
+/// beside the history, which holds the same captures.
+#[cfg(not(windows))]
+pub fn temp_dir() -> PathBuf {
+    app_root().join("tmp")
 }
 
 /// Where J2 kept editor originals; moved into the history.
@@ -92,6 +100,12 @@ mod tests {
     fn app_root_is_kirishot_under_xdg_data_home() {
         let root = app_root_from_xdg(Some("/home/x/.local/share".into()), None);
         assert_eq!(root, PathBuf::from("/home/x/.local/share/kirishot"));
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn temp_files_stay_out_of_the_shared_tmp() {
+        assert_eq!(temp_dir(), app_root().join("tmp"));
     }
 
     #[cfg(not(windows))]

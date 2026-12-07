@@ -44,7 +44,7 @@ Debian / Ubuntu :
 sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
   librsvg2-dev patchelf build-essential curl wget file libssl-dev libxdo-dev \
   libxcb1-dev libxrandr-dev libdbus-1-dev libwayland-dev libxkbcommon-dev \
-  libpipewire-0.3-dev libclang-dev libegl-dev pkg-config
+  libpipewire-0.3-dev libgbm-dev libclang-dev libegl-dev pkg-config
 ```
 
 Fedora :
@@ -52,7 +52,7 @@ Fedora :
 ```bash
 sudo dnf install webkit2gtk4.1-devel gtk3-devel libappindicator-gtk3-devel \
   librsvg2-devel patchelf openssl-devel libxcb-devel libXrandr-devel dbus-devel \
-  wayland-devel libxkbcommon-devel pipewire-devel clang-devel mesa-libEGL-devel pkgconf
+  wayland-devel libxkbcommon-devel pipewire-devel mesa-libgbm-devel clang-devel mesa-libEGL-devel pkgconf
 ```
 
 Arch :
@@ -93,8 +93,10 @@ Windows) par `deb`, `rpm` et `appimage`.
   applications GTK et Qt.
 - **Raccourcis globaux** : tout passe par le plugin, y compris `PrintScreen`. La page Raccourcis
   capture les touches en JavaScript et construit l'accélérateur au format Tauri (`Super+Shift+S`).
+  Pendant l'enregistrement, les raccourcis de Kirishot sont suspendus : X11 ne les livre pas à la
+  page et ils lanceraient une capture.
 - **Chemins** : `$XDG_DATA_HOME/kirishot`, ou `~/.local/share/kirishot` si la variable est absente.
-  Les fichiers temporaires restent dans `$TMPDIR/Kirishot`.
+  Les fichiers temporaires vont dans son sous-dossier `tmp` : `/tmp` est partagé entre les comptes.
 - **Zone de notification** : `libayatana-appindicator3` est requis à l'exécution. Le thème du
   panneau n'étant pas exposé, l'icône claire sur fond sombre est toujours choisie.
 
