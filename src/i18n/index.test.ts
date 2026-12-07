@@ -27,3 +27,17 @@ describe('capture settings texts', () => {
     expect(keys.filter((k) => !(k in fr))).toEqual([]);
   });
 });
+
+describe('update texts', () => {
+  it('say what the About page shows', () => {
+    expect(t('about.updates')).toBe('Mises à jour');
+    expect(t('about.checkUpdates')).toBe('Vérifier automatiquement les mises à jour');
+    expect(t('about.checkUpdates.hint')).toBe(
+      "Kirishot interroge GitHub une fois par jour. Rien d'autre n'est envoyé.",
+    );
+    expect(t('about.upToDate')).toBe('Kirishot est à jour');
+    expect(t('about.updateAvailable', { version: '0.2.0' })).toBe('Version 0.2.0 disponible');
+    expect(t('about.checkNow')).toBe('Rechercher une mise à jour');
+    expect(t('about.install')).toBe('Installer');
+  });
+});

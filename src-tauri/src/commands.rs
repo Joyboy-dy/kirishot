@@ -456,6 +456,27 @@ pub async fn start_capture(window: tauri::WebviewWindow) -> KResult<()> {
     Ok(())
 }
 
+/// The version found by the last check, without asking GitHub again (« À propos »).
+#[tauri::command]
+#[specta::specta]
+pub async fn update_available(app: tauri::AppHandle) -> KResult<Option<String>> {
+    Ok(app.state::<crate::updates::UpdateState>().announced())
+}
+
+/// Asks GitHub for a newer version now (« Rechercher une mise à jour »).
+#[tauri::command]
+#[specta::specta]
+pub async fn update_check(app: tauri::AppHandle) -> KResult<Option<String>> {
+    crate::updates::check(&app).await
+}
+
+/// Downloads and runs the installer of the version found (« Installer »).
+#[tauri::command]
+#[specta::specta]
+pub async fn update_install(app: tauri::AppHandle) -> KResult<()> {
+    crate::updates::install(&app).await
+}
+
 /// The folder of the log files, in the Explorer (« À propos »).
 #[tauri::command]
 #[specta::specta]
@@ -721,6 +742,9 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             shortcut_record,
             open_logs_folder,
             open_repository,
+            update_available,
+            update_check,
+            update_install,
             preview_name,
             history_open_folder,
             history_list,

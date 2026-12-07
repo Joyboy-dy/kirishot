@@ -73,6 +73,12 @@ export const commands = {
 	openLogsFolder: () => typedError<null, KirishotError>(__TAURI_INVOKE("open_logs_folder")),
 	/**  Kirishot's repository, in the browser (« À propos »). */
 	openRepository: () => typedError<null, KirishotError>(__TAURI_INVOKE("open_repository")),
+	/**  The version found by the last check, without asking GitHub again (« À propos »). */
+	updateAvailable: () => typedError<string | null, KirishotError>(__TAURI_INVOKE("update_available")),
+	/**  Asks GitHub for a newer version now (« Rechercher une mise à jour »). */
+	updateCheck: () => typedError<string | null, KirishotError>(__TAURI_INVOKE("update_check")),
+	/**  Downloads and runs the installer of the version found (« Installer »). */
+	updateInstall: () => typedError<null, KirishotError>(__TAURI_INVOKE("update_install")),
 	/**  The file name a template gives now, for the live preview under the field. */
 	previewName: (template: string) => typedError<string, KirishotError>(__TAURI_INVOKE("preview_name", { template })),
 	/**  The history folder, in the Explorer. */

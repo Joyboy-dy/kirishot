@@ -58,6 +58,7 @@ const EDITABLE = [
   'shortcuts.fullscreen',
   'history.retentionDays',
   'system.launchAtStartup',
+  'system.checkUpdates',
   'system.theme',
   'editor.recentColors',
   'editor.confirmClose',
@@ -74,7 +75,6 @@ const HIDDEN = [
   'shortcuts.repeatRegion', // no « dernière zone » before J4
   'shortcuts.openHistory', // the main window opens from the tray
   'system.language', // no English translation yet
-  'system.checkUpdates', // no updates before the first release
   'onboardingDone', // no first-run dialog yet
 ];
 
