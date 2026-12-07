@@ -1,14 +1,20 @@
 //! Global shortcuts from the settings.
+#[cfg(windows)]
 mod ll_hook;
+#[cfg(windows)]
 mod raw_keys;
+#[cfg(windows)]
 mod record;
 
+use std::time::Instant;
+
+#[cfg(windows)]
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Instant;
 
 use tauri::Manager;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+#[cfg(windows)]
 use tauri_specta::Event;
 
 use crate::error::{ErrorCode, KResult, KirishotError};
@@ -69,7 +75,7 @@ pub fn validate_binding(
     let Some(accel) = accel else {
         return Ok(());
     };
-    let parsed = ll_hook::parse_hook_accel(accel).is_some()
+    let parsed = hook_supports(accel)
         || accel
             .parse::<tauri_plugin_global_shortcut::Shortcut>()
             .is_ok();
@@ -108,10 +114,24 @@ fn slot_value_mut(s: &mut Shortcuts, slot: BindingSlot) -> &mut Option<String> {
     }
 }
 
+/// Windows answers PrintScreen and Win combinations through its low-level hook; elsewhere the
+/// global-shortcut plugin handles every binding.
+#[cfg(windows)]
+fn hook_supports(accel: &str) -> bool {
+    ll_hook::parse_hook_accel(accel).is_some()
+}
+
+#[cfg(not(windows))]
+fn hook_supports(_accel: &str) -> bool {
+    false
+}
+
 /// Keeps the keyboard hook installed for the life of the app.
+#[cfg(windows)]
 struct HookState(#[allow(dead_code)] ll_hook::HookGuard);
 
 /// The combinations the low-level hook answers to; changed by the Raccourcis page.
+#[cfg(windows)]
 static HOOKED: Mutex<Vec<(ll_hook::HookKey, HotkeyAction)>> = Mutex::new(Vec::new());
 
 /// The Raccourcis page waits for a new combination: the next one goes to it, not to a capture.
@@ -124,11 +144,30 @@ pub struct ShortcutRecorded {
 }
 
 /// Starts or stops waiting for a combination (spec J3 § 4.3).
+#[cfg(windows)]
 pub fn record(app: &tauri::AppHandle, on: bool) {
     if on {
         ensure_hook(app);
     }
     RECORDING.store(on, Ordering::SeqCst);
+}
+
+/// The page records the combination itself on Linux, with no keyboard hook. Kirishot's shortcuts
+/// step aside meanwhile: X11 keeps a registered combination from the page, and it would start a
+/// capture.
+#[cfg(not(windows))]
+pub fn record(app: &tauri::AppHandle, on: bool) {
+    // The window calls this at every focus loss, recording or not.
+    if RECORDING.swap(on, Ordering::SeqCst) == on {
+        return;
+    }
+    if on {
+        if let Err(e) = app.global_shortcut().unregister_all() {
+            log::warn!("cannot unregister the shortcuts: {e}");
+        }
+    } else {
+        apply(app, &app.state::<SettingsState>().get().shortcuts);
+    }
 }
 
 /// Registers every binding: PrintScreen and Windows-key combinations through the low-level
@@ -149,31 +188,34 @@ fn apply(app: &tauri::AppHandle, s: &Shortcuts) -> Vec<String> {
     if let Err(e) = app.global_shortcut().unregister_all() {
         log::warn!("cannot unregister the shortcuts: {e}");
     }
+    #[cfg(windows)]
     let mut hooked = Vec::new();
     let mut refused = Vec::new();
     for (action, accel) in bindings(s) {
-        match ll_hook::parse_hook_accel(&accel) {
-            Some(key) => {
-                log::debug!("{accel}: low-level hook");
-                hooked.push((key, action));
-            }
-            None => {
-                if let Err(e) = register_with_plugin(app, action, &accel) {
-                    log::warn!("cannot register {accel}: {e}");
-                    refused.push(accel);
-                }
-            }
+        #[cfg(windows)]
+        if let Some(key) = ll_hook::parse_hook_accel(&accel) {
+            log::debug!("{accel}: low-level hook");
+            hooked.push((key, action));
+            continue;
+        }
+        if let Err(e) = register_with_plugin(app, action, &accel) {
+            log::warn!("cannot register {accel}: {e}");
+            refused.push(accel);
         }
     }
-    let needs_hook = !hooked.is_empty();
-    *HOOKED.lock().unwrap() = hooked;
-    if needs_hook {
-        ensure_hook(app);
+    #[cfg(windows)]
+    {
+        let needs_hook = !hooked.is_empty();
+        *HOOKED.lock().unwrap() = hooked;
+        if needs_hook {
+            ensure_hook(app);
+        }
     }
     refused
 }
 
 /// Installs the hook once; it reads `HOOKED` at each key, so later changes need no reinstall.
+#[cfg(windows)]
 fn ensure_hook(app: &tauri::AppHandle) {
     if app.try_state::<HookState>().is_some() {
         return;

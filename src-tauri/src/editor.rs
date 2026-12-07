@@ -221,7 +221,7 @@ fn open_now(app: &tauri::AppHandle, id: &str) -> KResult<()> {
         release(app, &previous);
     }
     if let Some((pixels, json)) = post_now {
-        frame::post_frame(&window, pixels, json)?;
+        frame::post_frame("editor-frame", &window, pixels, json)?;
     }
     window.set_title(&title).map_err(window_error)?;
     let _ = window.unminimize();
@@ -239,7 +239,7 @@ pub fn mark_loaded(window: &WebviewWindow) -> KResult<()> {
         inner.pending.take()
     };
     match pending {
-        Some((pixels, json)) => frame::post_frame(window, pixels, json),
+        Some((pixels, json)) => frame::post_frame("editor-frame", window, pixels, json),
         None => Ok(()),
     }
 }
@@ -622,17 +622,18 @@ mod tests {
         let taken = |names: &'static [&'static str]| {
             move |p: &Path| names.iter().any(|n| p.file_name().is_some_and(|f| f == *n))
         };
+        // `/` separates on every platform, `\` only on Windows.
         assert_eq!(
-            version_path(Path::new(r"C:\x\a.png"), taken(&["a.png"])),
-            PathBuf::from(r"C:\x\a (2).png")
+            version_path(Path::new("x/a.png"), taken(&["a.png"])),
+            PathBuf::from("x/a (2).png")
         );
         assert_eq!(
-            version_path(Path::new(r"C:\x\a (2).png"), taken(&["a.png", "a (2).png"])),
-            PathBuf::from(r"C:\x\a (3).png")
+            version_path(Path::new("x/a (2).png"), taken(&["a.png", "a (2).png"])),
+            PathBuf::from("x/a (3).png")
         );
         assert_eq!(
-            version_path(Path::new(r"C:\x\shot.jpg"), taken(&["shot.jpg"])),
-            PathBuf::from(r"C:\x\shot (2).jpg")
+            version_path(Path::new("x/shot.jpg"), taken(&["shot.jpg"])),
+            PathBuf::from("x/shot (2).jpg")
         );
     }
 
