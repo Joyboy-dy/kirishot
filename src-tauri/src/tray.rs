@@ -128,6 +128,7 @@ fn menu(app: &tauri::AppHandle, update: Option<&str>) -> KResult<Menu<tauri::Wry
 }
 
 /// Adds « Installer la version X » to the tray menu.
+#[cfg(windows)]
 pub fn show_update(app: &tauri::AppHandle, version: &str) -> KResult<()> {
     let Some(state) = app.try_state::<TrayState>() else {
         return Ok(());

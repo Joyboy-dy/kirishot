@@ -19,6 +19,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: src-tauri }
+      - name: Updater public key is set
+        # With the placeholder, installed copies would download every update and then reject it.
+        run: |
+          if (Select-String -Quiet REPLACE_WITH_KIRISHOT_UPDATER_PUBLIC_KEY src-tauri/tauri.conf.json) {
+            throw 'Set the updater public key first: docs/publication.md'
+          }
       - run: pnpm install --frozen-lockfile
       - uses: tauri-apps/tauri-action@v0
         env:

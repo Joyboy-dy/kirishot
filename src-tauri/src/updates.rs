@@ -51,12 +51,22 @@ fn update_error(message: &str) -> KirishotError {
     KirishotError::new(ErrorCode::Update, message)
 }
 
+/// The updater, with timeouts: without them a dead connection would hang a check or a download,
+/// and every later one, until Kirishot restarts. The download keeps them: `Update` carries them.
+#[cfg(windows)]
+fn updater(app: &tauri::AppHandle) -> tauri_plugin_updater::Result<tauri_plugin_updater::Updater> {
+    use tauri_plugin_updater::UpdaterExt;
+    const TIMEOUT: Duration = Duration::from_secs(30);
+    app.updater_builder()
+        .configure_client(|client| client.connect_timeout(TIMEOUT).read_timeout(TIMEOUT))
+        .build()
+}
+
 /// The newer version on GitHub, or `None`. A version found for the first time this session is
 /// signalled by a notification and a tray menu item.
 #[cfg(windows)]
 pub async fn check(app: &tauri::AppHandle) -> KResult<Option<String>> {
-    use tauri_plugin_updater::UpdaterExt;
-    let checked = match app.updater() {
+    let checked = match updater(app) {
         Ok(updater) => updater.check().await,
         Err(e) => Err(e),
     };

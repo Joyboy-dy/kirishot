@@ -32,13 +32,16 @@ pub const SHORTCUT_TAKEN: &str = "Déjà utilisé par une autre application";
 pub const SHORTCUT_DUPLICATE: &str = "Déjà utilisé par un autre raccourci de Kirishot";
 pub const SHORTCUT_UNPARSABLE: &str = "Combinaison non reconnue";
 
+#[cfg(windows)]
 pub const UPDATE_TITLE: &str = "Mise à jour disponible";
 pub const UPDATE_FAILED_TITLE: &str = "Mise à jour impossible";
+#[cfg(windows)]
 pub const UPDATE_CHECK_FAILED: &str =
     "Impossible de vérifier les mises à jour. Réessayez plus tard.";
 pub const UPDATE_INSTALL_FAILED: &str =
     "Impossible d'installer la mise à jour. Réessayez plus tard.";
 
+#[cfg(windows)]
 pub fn update_body(version: &str) -> String {
     format!(
         "Kirishot {version} est prête. Installez-la depuis le menu de l'icône ou la page À propos."
