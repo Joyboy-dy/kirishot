@@ -62,7 +62,11 @@ pub fn play() {
             .stderr(Stdio::null())
             .spawn()
         {
-            Ok(_) => return,
+            // Reaped off-thread: Kirishot lives in the tray, so unreaped players pile up as zombies.
+            Ok(mut child) => {
+                std::thread::spawn(move || child.wait());
+                return;
+            }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
             Err(e) => {
                 log::warn!("cannot play the shutter sound with {player}: {e}");

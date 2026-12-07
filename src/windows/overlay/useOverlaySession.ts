@@ -69,10 +69,11 @@ export function useOverlaySession(
     };
     webview?.addEventListener('sharedbufferreceived', onSharedBuffer);
 
+    const frameListener = listen<FrameEvent>('overlay-frame', (e) => {
+      applyFrame(decodeBase64Frame(e.payload.frame), e.payload.session);
+    });
     const unlisteners = [
-      listen<FrameEvent>('overlay-frame', (e) => {
-        applyFrame(decodeBase64Frame(e.payload.frame), e.payload.session);
-      }),
+      frameListener,
       events.overlayReset.listen(() => {
         const canvas = canvasRef.current;
         if (canvas) canvas.width = 0; // frees the frozen screen's memory
@@ -87,7 +88,8 @@ export function useOverlaySession(
         }
       }),
     ];
-    void commands.overlayLoaded().then(unwrap);
+    // Rust sends a pending frame as soon as the page says it is loaded: listen first.
+    void frameListener.then(() => commands.overlayLoaded()).then(unwrap);
 
     return () => {
       webview?.removeEventListener('sharedbufferreceived', onSharedBuffer);

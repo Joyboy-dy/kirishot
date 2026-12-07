@@ -2,10 +2,9 @@
 
 A clean, fast screenshot tool for Windows and Linux.
 
-> **Status:** first public release, 0.1.0. Windows 11 only upstream.
->
-> **Linux port:** this fork (`version_linux`) adds a minimal Linux port. Dependencies, build steps
-> and known limitations are in [docs/port-linux.md](docs/port-linux.md) (French).
+> **Status:** first public release, 0.1.0, for Windows 11. A minimal Linux port is in progress, to
+> build from source: dependencies, build steps and known limitations are in
+> [docs/port-linux.md](docs/port-linux.md) (French).
 
 Press **Win + Shift + S** (or **PrintScreen**): the screen freezes, you pick a region, a window or the
 whole screen, and the capture is copied at once. A thumbnail appears in the corner: click it to
@@ -98,8 +97,7 @@ Packages (in `src-tauri/target/release/bundle/`):
 pnpm tauri build --bundles deb      # or rpm, appimage
 ```
 
-`Cargo.lock` is regenerated on the first Linux build. Full details and known limitations:
-[docs/port-linux.md](docs/port-linux.md) (French).
+Full details and known limitations: [docs/port-linux.md](docs/port-linux.md) (French).
 
 ## Contributing
 

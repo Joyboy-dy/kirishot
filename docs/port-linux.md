@@ -1,7 +1,7 @@
 # Port Linux de Kirishot
 
-Ce document décrit le port Linux du fork `nyx-deb/kirishot`, branche `version_linux`. L'objectif est
-un port minimal fonctionnel : compiler sous Linux, capturer l'écran, afficher l'écran de sélection,
+Ce document décrit le port Linux de Kirishot (contribution #3). L'objectif est un port minimal
+fonctionnel : compiler sous Linux, capturer l'écran, afficher l'écran de sélection,
 éditer et enregistrer une capture. Le reste (curseur, fonctions spécifiques à Windows) reste en
 TODO.
 
@@ -80,9 +80,6 @@ pnpm tauri build --bundles deb        # ou rpm, appimage
 La configuration Linux est dans `src-tauri/tauri.linux.conf.json`. Tauri la fusionne avec
 `tauri.conf.json` quand la compilation cible Linux. Elle remplace les cibles de paquet (`nsis` sous
 Windows) par `deb`, `rpm` et `appimage`.
-
-`Cargo.lock` doit être régénéré au premier build : `arboard` a été ajouté aux dépendances Linux et
-`clipboard-win`, `webview2-com` et `windows` sont maintenant limités à Windows.
 
 ## Notes d'implémentation
 

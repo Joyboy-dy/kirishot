@@ -88,14 +88,9 @@ pub fn post_frame(
         frame: base64::engine::general_purpose::STANDARD.encode(frame),
         session,
     };
-    window
-        .emit_to(window.label(), event, payload)
-        .map_err(|e| {
-            KirishotError::new(
-                ErrorCode::Window,
-                format!("Écran figé indisponible : {e}"),
-            )
-        })
+    window.emit_to(window.label(), event, payload).map_err(|e| {
+        KirishotError::new(ErrorCode::Window, format!("Écran figé indisponible : {e}"))
+    })
 }
 
 #[cfg(test)]

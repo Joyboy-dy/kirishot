@@ -52,7 +52,8 @@ export function useEditorSession(): Loaded | null {
     const unlisten = listen<FrameEvent>('editor-frame', (e) => {
       applyFrame(decodeBase64Frame(e.payload.frame), e.payload.session);
     });
-    void commands.editorLoaded().then(unwrap);
+    // Rust sends a pending frame as soon as the page says it is loaded: listen first.
+    void unlisten.then(() => commands.editorLoaded()).then(unwrap);
     return () => {
       webview?.removeEventListener('sharedbufferreceived', onSharedBuffer);
       void unlisten.then((stop) => stop());

@@ -34,10 +34,7 @@ pub fn app_root_from_xdg(
 
 #[cfg(not(windows))]
 pub fn app_root() -> PathBuf {
-    app_root_from_xdg(
-        std::env::var_os("XDG_DATA_HOME"),
-        std::env::var_os("HOME"),
-    )
+    app_root_from_xdg(std::env::var_os("XDG_DATA_HOME"), std::env::var_os("HOME"))
 }
 
 pub fn logs_dir() -> PathBuf {

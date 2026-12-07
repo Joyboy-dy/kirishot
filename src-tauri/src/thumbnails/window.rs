@@ -1,5 +1,5 @@
 //! The thumbnails window: created hidden at startup, shown without ever taking the focus.
-use tauri::{Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 use crate::capture::types::MonitorInfo;
 use crate::error::{ErrorCode, KResult, KirishotError};

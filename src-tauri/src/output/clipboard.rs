@@ -12,6 +12,8 @@ const LCS_GM_IMAGES: u32 = 4;
 const HEADER_SIZE: u32 = 124;
 
 /// A `BITMAPV5HEADER` followed by bottom-up BGRA rows.
+// Only Windows' clipboard and the tests use it: without this, Linux's clippy -D warnings fails.
+#[cfg_attr(not(windows), allow(dead_code))]
 pub fn dibv5_from_rgba(img: &RgbaImage) -> Vec<u8> {
     let (w, h) = img.dimensions();
     let pixels = w * h * 4;
